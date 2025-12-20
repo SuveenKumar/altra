@@ -9,7 +9,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
 
-namespace altra.BE
+namespace altra.BE.Managers
 {
     public class LoginManager
     {

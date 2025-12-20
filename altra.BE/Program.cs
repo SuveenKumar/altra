@@ -1,4 +1,5 @@
 ﻿using altra.BE;
+using altra.BE.Managers;
 using KiteConnect;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
@@ -8,7 +9,6 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services
 builder.Services.AddControllers();
-builder.Services.AddHttpClient<Groww>();
 builder.Services.AddSingleton(sp => new Kite(TradingConstants.APIKEY));
 builder.Services.AddSingleton<OrderManager>();
 builder.Services.AddSingleton<LoginManager>();
