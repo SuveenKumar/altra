@@ -4,6 +4,7 @@ let isFileLoaded = false;
 // Button references
 const btnImportExcel = document.getElementById('btnImportExcel');
 const btnPlaceOrder = document.getElementById('btnPlaceOrder');
+const btnPlaceMarketOrder = document.getElementById('btnPlaceMarketOrder');
 const btnCancelAllOrders = document.getElementById('btnCancelAllOrders');
 const txtExcelFileName = document.getElementById('txtExcelFileName');
 const fileInput = document.getElementById('fileInput');
@@ -13,6 +14,8 @@ const loginDropdown = document.getElementById('loginDropdown');
 const btnEnterToken = document.getElementById('btnEnterToken');
 const txtRequestToken = document.getElementById('txtRequestToken');
 const btnGenerateToken = document.getElementById('btnGenerateToken');
+
+const SERVER_URL = "https://altra-bc21.onrender.com/"; //"https://localhost:5001/";
 
 // ----- Restore saved state on page load -----
 window.addEventListener('DOMContentLoaded', () => {
@@ -31,6 +34,7 @@ window.addEventListener('DOMContentLoaded', () => {
     btnEnterToken.disabled = true;
     btnCancelAllOrders.disabled = true;
     btnPlaceOrder.disabled = true;
+    btnPlaceMarketOrder.disabled = true;
     refreshStatus();
 });
 
@@ -43,7 +47,7 @@ btnCancelAllOrders.addEventListener('click', () => {
 
 async function CancelOrders() {
     try {
-        const response = await fetch('https://altra-bc21.onrender.com/api/Altra/CancelOrder', {
+        const response = await fetch(SERVER_URL+`api/Altra/CancelOrder`, {
             method: 'GET'
         });
         if (!response.ok) {
@@ -74,6 +78,7 @@ btnLogin.addEventListener('click', () => {
         btnEnterToken.disabled = true;
         btnCancelAllOrders.disabled = true;
         btnPlaceOrder.disabled = true;
+        btnPlaceMarketOrder.disabled = true;
     }
 });
 
@@ -87,7 +92,7 @@ btnEnterToken.addEventListener('click', () => {
 
 async function GetLoginURL() {
     try {
-        const response = await fetch('https://altra-bc21.onrender.com/api/Altra/GetLoginURL', {
+        const response = await fetch(SERVER_URL+`api/Altra/GetLoginURL`, {
             method: 'GET'
         });
         if (!response.ok) {
@@ -116,7 +121,7 @@ async function refreshStatus() {
             btnLogin.textContent = '🔑 Login ▼';
             return;
         }
-        const response = await fetch(`https://altra-bc21.onrender.com/api/Altra/Refresh?accessToken=${accessToken}`, {
+        const response = await fetch(SERVER_URL+`api/Altra/Refresh?accessToken=${accessToken}`, {
             method: 'GET'
         });
 
@@ -132,6 +137,7 @@ async function refreshStatus() {
             btnCancelAllOrders.disabled = false;
             if (isFileLoaded) {
                 btnPlaceOrder.disabled = false;
+                btnPlaceMarketOrder.disabled = false;
             }
         }
         else {
@@ -149,7 +155,7 @@ async function Login() {
         const requestToken = txtRequestToken.value;
         loginDropdown.parentElement.classList.remove('show');
 
-        const response = await fetch(`https://altra-bc21.onrender.com/api/Altra/Login?requestToken=${requestToken}`, {
+        const response = await fetch(SERVER_URL+`api/Altra/Login?requestToken=${requestToken}`, {
             method: 'GET'
         });
 
@@ -168,6 +174,7 @@ async function Login() {
             btnCancelAllOrders.disabled = false;
             if (isFileLoaded) {
                 btnPlaceOrder.disabled = false;
+                btnPlaceMarketOrder.disabled = false;
             }
         }
         else {
@@ -186,6 +193,7 @@ fileInput.addEventListener('change', (e) => {
 
     txtExcelFileName.textContent = file.name;
     btnPlaceOrder.disabled = !isLoggedIn;
+    btnPlaceMarketOrder.disabled = !isLoggedIn;
 
     const reader = new FileReader();
     reader.onload = (event) => {
@@ -233,6 +241,27 @@ btnPlaceOrder.addEventListener('click', () => {
 
     placeBulkOrder();
 });
+btnPlaceMarketOrder.addEventListener('click', () => {
+
+    placeBulkMarketOrder();
+});
+
+async function placeBulkMarketOrder() {
+    const table = document.querySelector('#excelData table'); // find table inside div
+    const rows = table.querySelectorAll('tbody tr');
+    for (const [index, row] of rows.entries()) {
+        const cells = row.querySelectorAll('td');
+        const symbol = cells[1]?.textContent.trim() || '';
+        const qty = cells[2]?.textContent.trim() || '';
+        const buy = cells[3]?.textContent.trim() || 0;
+        const sell = cells[4]?.textContent.trim() || 0;
+        const status = cells[5]?.textContent.trim() || '';
+        if (symbol != "" && status !="success") {
+            await placeMarketOrder(symbol, qty, buy, sell, cells[5]);
+        }
+    }
+}
+
 async function placeBulkOrder() {
     const table = document.querySelector('#excelData table'); // find table inside div
     const rows = table.querySelectorAll('tbody tr');
@@ -252,10 +281,40 @@ async function placeBulkOrder() {
 async function placeOrder(symbol, quantity, buy, sell, cell) {
     try {
         // Build the URL with query parameters
-        const url = `https://altra-bc21.onrender.com/api/Altra/PlaceOrder?symbol=${encodeURIComponent(symbol)}&quantity=${quantity}&buy=${buy}&sell=${sell}`;
+        const url = SERVER_URL+`api/Altra/PlaceOrder?symbol=${encodeURIComponent(symbol)}&quantity=${quantity}&buy=${buy}&sell=${sell}`;
 
         // Fetch GET request asynchronously
-        const response = await fetch(url);
+        const response = await fetch(url, {
+            method: 'GET'
+        });
+
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+
+        const data = await response.json();
+
+        // Update UI (example)
+        cell.innerText = data.message;
+        if (data.message == "success") {
+            cell.style.backgroundColor = 'lightgreen';
+        }
+        else {
+            cell.style.backgroundColor = 'red';
+        }
+
+    } catch (err) {
+        cell.innerText = 'Error placing order';
+    }
+}
+
+async function placeMarketOrder(symbol, quantity, buy, sell, cell) {
+    try {
+        // Build the URL with query parameters
+        const url = SERVER_URL+`api/Altra/PlaceMarketOrder?symbol=${encodeURIComponent(symbol)}&quantity=${quantity}&buy=${buy}&sell=${sell}`;
+
+        // Fetch GET request asynchronously
+        const response = await fetch(url, {
+            method: 'GET'
+        });
 
         if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
 
