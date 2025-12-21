@@ -62,6 +62,7 @@ body {
 #btnImportExcel { color: var(--warning); }
 #btnPlaceOrder { color: var(--success); }
 #btnPlaceMarketOrder { color: var(--success); }
+#btnPlaceAfterMarketOrder { color: var(--success); }
 #btnCancelAllOrders { color: var(--danger); }
 
 .toolbar button:disabled {
