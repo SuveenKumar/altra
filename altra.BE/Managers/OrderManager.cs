@@ -44,6 +44,11 @@ namespace altra.BE.Managers
             return buy != 0 ? PlaceNormalOrder(symbol, quantity, buy, Constants.TRANSACTION_TYPE_BUY) : PlaceNormalOrder(symbol, quantity, sell, Constants.TRANSACTION_TYPE_SELL);
         }
 
+        public object PlaceAfterMarketOrder(string symbol, int quantity, decimal buy, decimal sell)
+        {
+            return buy != 0 ? PlaceAMOOrder(symbol, quantity, buy, Constants.TRANSACTION_TYPE_BUY) : PlaceAMOOrder(symbol, quantity, sell, Constants.TRANSACTION_TYPE_SELL);
+        }
+
         private string PlaceNormalOrder(string symbol, int quantity, decimal price, string type)
         {
             try
@@ -56,8 +61,7 @@ namespace altra.BE.Managers
                      Price: price,
                      OrderType: Constants.ORDER_TYPE_LIMIT,
                      Product: Constants.PRODUCT_CNC,
-                     Validity:Constants.VALIDITY_DAY,
-                     Variety:Constants.VARIETY_AMO
+                     Validity:Constants.VALIDITY_DAY
                      );
 
                 var status = placeOrderResponse["status"];
@@ -70,7 +74,32 @@ namespace altra.BE.Managers
                 return e.Message;
             }
         }
+        private string PlaceAMOOrder(string symbol, int quantity, decimal price, string type)
+        {
+            try
+            {
+                var placeOrderResponse = _kite.PlaceOrder(
+                     Exchange: Constants.EXCHANGE_NSE,
+                     TradingSymbol: symbol,
+                     TransactionType: type,
+                     Quantity: quantity,
+                     Price: price,
+                     OrderType: Constants.ORDER_TYPE_LIMIT,
+                     Product: Constants.PRODUCT_CNC,
+                     Validity: Constants.VALIDITY_DAY,
+                     Variety: Constants.VARIETY_AMO
+                     );
 
+                var status = placeOrderResponse["status"];
+
+                _logger.LogInformation($"Placing AMO Order {type} order for {symbol} at price {price} got {status}");
+                return status;
+            }
+            catch (Exception e)
+            {
+                return e.Message;
+            }
+        }
         public void CancelAllGTTOrders()
         {
             foreach (var gtt in _kite.GetGTTs())

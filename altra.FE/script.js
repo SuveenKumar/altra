@@ -5,6 +5,7 @@ let isFileLoaded = false;
 const btnImportExcel = document.getElementById('btnImportExcel');
 const btnPlaceOrder = document.getElementById('btnPlaceOrder');
 const btnPlaceMarketOrder = document.getElementById('btnPlaceMarketOrder');
+const btnPlaceAfterMarketOrder = document.getElementById('btnPlaceAfterMarketOrder');
 const btnCancelAllOrders = document.getElementById('btnCancelAllOrders');
 const txtExcelFileName = document.getElementById('txtExcelFileName');
 const fileInput = document.getElementById('fileInput');
@@ -35,6 +36,7 @@ window.addEventListener('DOMContentLoaded', () => {
     btnCancelAllOrders.disabled = true;
     btnPlaceOrder.disabled = true;
     btnPlaceMarketOrder.disabled = true;
+    btnPlaceAfterMarketOrder.disabled = true;
     refreshStatus();
 });
 
@@ -79,6 +81,8 @@ btnLogin.addEventListener('click', () => {
         btnCancelAllOrders.disabled = true;
         btnPlaceOrder.disabled = true;
         btnPlaceMarketOrder.disabled = true;
+        btnPlaceAfterMarketOrder.disabled = true;
+
     }
 });
 
@@ -138,6 +142,7 @@ async function refreshStatus() {
             if (isFileLoaded) {
                 btnPlaceOrder.disabled = false;
                 btnPlaceMarketOrder.disabled = false;
+                btnPlaceAfterMarketOrder.disabled = false;
             }
         }
         else {
@@ -175,6 +180,7 @@ async function Login() {
             if (isFileLoaded) {
                 btnPlaceOrder.disabled = false;
                 btnPlaceMarketOrder.disabled = false;
+                btnPlaceAfterMarketOrder.disabled = false;
             }
         }
         else {
@@ -194,6 +200,7 @@ fileInput.addEventListener('change', (e) => {
     txtExcelFileName.textContent = file.name;
     btnPlaceOrder.disabled = !isLoggedIn;
     btnPlaceMarketOrder.disabled = !isLoggedIn;
+    btnPlaceAfterMarketOrder.disabled = !isLoggedIn;
 
     const reader = new FileReader();
     reader.onload = (event) => {
@@ -245,6 +252,10 @@ btnPlaceMarketOrder.addEventListener('click', () => {
 
     placeBulkMarketOrder();
 });
+btnPlaceAfterMarketOrder.addEventListener('click', () => {
+
+    placeBulkAfterMarketOrder();
+});
 
 async function placeBulkMarketOrder() {
     const table = document.querySelector('#excelData table'); // find table inside div
@@ -258,6 +269,22 @@ async function placeBulkMarketOrder() {
         const status = cells[5]?.textContent.trim() || '';
         if (symbol != "" && status !="success") {
             await placeMarketOrder(symbol, qty, buy, sell, cells[5]);
+        }
+    }
+}
+
+async function placeBulkAfterMarketOrder() {
+    const table = document.querySelector('#excelData table'); // find table inside div
+    const rows = table.querySelectorAll('tbody tr');
+    for (const [index, row] of rows.entries()) {
+        const cells = row.querySelectorAll('td');
+        const symbol = cells[1]?.textContent.trim() || '';
+        const qty = cells[2]?.textContent.trim() || '';
+        const buy = cells[3]?.textContent.trim() || 0;
+        const sell = cells[4]?.textContent.trim() || 0;
+        const status = cells[5]?.textContent.trim() || '';
+        if (symbol != "" && status !="success") {
+            await placeAfterMarketOrder(symbol, qty, buy, sell, cells[5]);
         }
     }
 }
@@ -310,6 +337,34 @@ async function placeMarketOrder(symbol, quantity, buy, sell, cell) {
     try {
         // Build the URL with query parameters
         const url = SERVER_URL+`api/Altra/PlaceMarketOrder?symbol=${encodeURIComponent(symbol)}&quantity=${quantity}&buy=${buy}&sell=${sell}`;
+
+        // Fetch GET request asynchronously
+        const response = await fetch(url, {
+            method: 'GET'
+        });
+
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+
+        const data = await response.json();
+
+        // Update UI (example)
+        cell.innerText = data.message;
+        if (data.message == "success") {
+            cell.style.backgroundColor = 'lightgreen';
+        }
+        else {
+            cell.style.backgroundColor = 'red';
+        }
+
+    } catch (err) {
+        cell.innerText = 'Error placing order';
+    }
+}
+
+async function placeAfterMarketOrder(symbol, quantity, buy, sell, cell) {
+    try {
+        // Build the URL with query parameters
+        const url = SERVER_URL+`api/Altra/PlaceAfterMarketOrder?symbol=${encodeURIComponent(symbol)}&quantity=${quantity}&buy=${buy}&sell=${sell}`;
 
         // Fetch GET request asynchronously
         const response = await fetch(url, {
