@@ -56,7 +56,8 @@ namespace altra.BE.Managers
                      Price: price,
                      OrderType: Constants.ORDER_TYPE_LIMIT,
                      Product: Constants.PRODUCT_CNC,
-                     Validity:Constants.VALIDITY_DAY
+                     Validity:Constants.VALIDITY_DAY,
+                     Variety:Constants.VARIETY_AMO
                      );
 
                 var status = placeOrderResponse["status"];
