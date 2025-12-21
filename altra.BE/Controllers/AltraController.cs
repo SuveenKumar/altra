@@ -49,6 +49,14 @@ namespace altra.BE.Controllers
             return Ok(new { message = _orderManager.PlaceOpenOrder(symbol, quantity, buy, sell), time = DateTime.Now });
         }
 
+        [HttpGet("PlaceMarketOrder")]
+        public IActionResult PlaceMarketOrder([FromQuery] string symbol, [FromQuery] int quantity, [FromQuery] decimal buy, decimal sell)
+        {
+            _logger.LogInformation($"Order received: {symbol} {quantity} @ {buy} & {sell}");
+
+            return Ok(new { message = _orderManager.PlaceMarketOrder(symbol, quantity, buy, sell), time = DateTime.Now });
+        }
+
         [HttpGet("CancelOrder")]
         public IActionResult CancelOrder()
         {
