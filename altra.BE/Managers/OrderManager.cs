@@ -1,6 +1,7 @@
 ﻿using KiteConnect;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using System;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO.Pipelines;
@@ -104,8 +105,12 @@ namespace altra.BE.Managers
         {
             foreach (var gtt in _kite.GetGTTs())
             {
-                var gttCancelResponse = _kite.CancelGTT(gtt.Id);
-                _logger.LogInformation(Utils.JsonSerialize(gttCancelResponse));
+                try 
+                {
+                    var gttCancelResponse = _kite.CancelGTT(gtt.Id);
+                    _logger.LogInformation(Utils.JsonSerialize(gttCancelResponse));
+                }
+                catch { }               
             }
         }
 
@@ -114,7 +119,7 @@ namespace altra.BE.Managers
             try
             {
                 string instrumentToken = $"NSE:{symbol}";//InstrumentToken format = "Exchange:Symbol"
-                var ltp = _kite.GetLTP(new string[] { instrumentToken })[instrumentToken].LastPrice;
+                var ltp = type == Constants.TRANSACTION_TYPE_BUY ? 1.005m * price : 0.995m * price;
 
                 GTTParams gttParams = new GTTParams
                 {

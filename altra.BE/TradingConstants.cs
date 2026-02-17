@@ -9,8 +9,8 @@ namespace altra.BE
 
     internal static class TradingConstants
     {
-        public static readonly string APIKEY = "0f3pmlu4os72qlps";   // Replace with your API Key
-        public static readonly string APISECRET = "hajqr69r07fuxr2ttoglg2otzp9qc2pp"; // Replace with your API Secret
+        public static readonly string APIKEY = "467ldeo4z6zwy76x";   // Replace with your API Key
+        public static readonly string APISECRET = "ycs9h09sq7149rpead8jj08l9t2ejxt1"; // Replace with your API Secret
         public static readonly decimal DefaultFactor = 1.011m;
         public static readonly int DefaultSum = 5000;
 
