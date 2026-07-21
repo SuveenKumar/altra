@@ -71,18 +71,7 @@ btnLogin.addEventListener('click', () => {
         loginDropdown.parentElement.classList.toggle('show');
     }
     else {
-        isLoggedIn = false;
-        localStorage.clear();
-        excelDataDiv.innerHTML = null;
-        isFileLoaded = false;
-        txtExcelFileName.textContent = null;
-        btnLogin.textContent = '🔑 Login ▼';
-        btnEnterToken.disabled = true;
-        btnCancelAllOrders.disabled = true;
-        btnPlaceOrder.disabled = true;
-        btnPlaceMarketOrder.disabled = true;
-        btnPlaceAfterMarketOrder.disabled = true;
-
+        Logout();
     }
 });
 
@@ -151,6 +140,39 @@ async function refreshStatus() {
         }
         console.log(msg);
     } catch (error) {
+        console.error('Error refreshing:', error);
+    }
+}
+
+async function Logout() {
+    try {
+        const response = await fetch(SERVER_URL+`api/Altra/Logout`, {
+            method: 'GET'
+        });
+
+        if (!response.ok) {
+            btnLogin.textContent = '❌ Error';
+            btnLogin.disabled = true;
+            return;
+        }
+
+        const data = await response.json();
+        const loggedOut = data.message;
+        if(loggedOut == true){
+        isLoggedIn = false;
+        localStorage.clear();
+        excelDataDiv.innerHTML = null;
+        isFileLoaded = false;
+        txtExcelFileName.textContent = null;
+        btnLogin.textContent = '🔑 Login ▼';
+        btnEnterToken.disabled = true;
+        btnCancelAllOrders.disabled = true;
+        btnPlaceOrder.disabled = true;
+        btnPlaceMarketOrder.disabled = true;
+        btnPlaceAfterMarketOrder.disabled = true;
+        }
+    } catch (error) {
+        alert("Server is down");
         console.error('Error refreshing:', error);
     }
 }

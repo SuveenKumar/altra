@@ -14,10 +14,12 @@ namespace altra.BE.Managers
     public class LoginManager
     {
         private Kite _kite;
+        private UserSession _userSession;
 
-        public LoginManager(Kite kite)
+        public LoginManager(Kite kite, UserSession userSession)
         {
             _kite = kite;
+            _userSession = userSession;
         }
 
         public string GetLoginURL()
@@ -30,7 +32,7 @@ namespace altra.BE.Managers
             try
             {
                 var user = await Task.Run(() => _kite.GenerateSession(requestToken, TradingConstants.APISECRET));
-                if (ProcessLoginWithAccessToken(user.AccessToken).Result) 
+                if (ProcessLoginWithAccessToken(user.AccessToken).Result)
                 {
                     return user.AccessToken;
                 }
@@ -50,6 +52,7 @@ namespace altra.BE.Managers
             try
             {
                 _kite.SetAccessToken(accessToken);
+                _userSession.AccessTokenChanged.Invoke(null, accessToken);
                 return true;
             }
             catch (Exception ex)
@@ -57,6 +60,20 @@ namespace altra.BE.Managers
                 return false;
             }
         }
-    }
 
+        internal bool Logout()
+        {
+            try
+            {
+                _userSession.AccessTokenChanged.Invoke(null, null);
+                //_kite.InvalidateAccessToken();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                return false;
+            }
+        }
+
+    }
 }

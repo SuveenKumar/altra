@@ -9,6 +9,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services
 builder.Services.AddControllers();
+builder.Services.AddSingleton<UserSession>();
 builder.Services.AddSingleton(sp => new Kite(TradingConstants.APIKEY));
 builder.Services.AddSingleton<OrderManager>();
 builder.Services.AddSingleton<LoginManager>();

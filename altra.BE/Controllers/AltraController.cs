@@ -34,6 +34,13 @@ namespace altra.BE.Controllers
             return Ok(new { message = _loginManager.ProcessLoginWithRequestToken(requestToken).Result });
         }
 
+        [HttpGet("Logout")]
+        public IActionResult Logout()
+        {
+            _logger.LogInformation($"Logout");
+            return Ok(new { message = _loginManager.Logout() });
+        }
+
         [HttpGet("GetLoginURL")]
         public IActionResult GetLoginURL()
         {
