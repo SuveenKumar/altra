@@ -1,19 +1,24 @@
 # Build stage
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
-# Copy csproj and restore
-COPY *.sln .
+# Copy solution and project files
+COPY *.sln ./
 COPY *.csproj ./
+
+# Restore dependencies
 RUN dotnet restore
 
-# Copy all files and publish
+# Copy source and publish
 COPY . .
-RUN dotnet publish -c Release -o /app
+RUN dotnet publish -c Release -o /app/publish
 
 # Runtime stage
-FROM mcr.microsoft.com/dotnet/aspnet:8.0
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
-COPY --from=build /app .
+
+COPY --from=build /app/publish .
+
 EXPOSE 5000
+
 ENTRYPOINT ["dotnet", "altra.BE.dll"]
