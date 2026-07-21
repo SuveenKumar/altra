@@ -173,7 +173,8 @@ namespace altra.BE.Managers
             }
             catch (Exception e)
             {
-                 return e.Message;
+                _logger.LogInformation(e.Message);
+                return e.Message;
             }
         } 
         private string PlaceAMOOrder(string symbol, int quantity, decimal price, string type)
