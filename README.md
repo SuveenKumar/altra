@@ -1,8 +1,7 @@
-Connect to server using Powershell-
+# Connect to server using Powershell-
 ssh -i "$HOME\Downloads\ssh-key-2026-11-29.key" ubuntu@130.210.12.88
 
-Whenever you push new backend changes to GitHub, SSH into your Ubuntu VPS and run these commands to pull the latest code, rebuild the Docker image, and restart the container.
-Complete deployment commands
+# Complete deployment commands
 cd ~/altra
 
 # Pull latest backend changes
