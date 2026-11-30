@@ -20,14 +20,17 @@ builder.Services.AddSwaggerGen();
 // ✅ Allow frontend to call backend
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("AllowAll",
-        policy => policy.AllowAnyOrigin()
-                        .AllowAnyHeader()
-                        .AllowAnyMethod());
+    options.AddPolicy("FrontendOnly", policy =>
+    {
+        policy
+            .WithOrigins("https://suveenkumar.github.io")
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
 });
 
 // ❌ Do NOT force localhost URLs in cloud
- // builder.WebHost.UseUrls("http://localhost:5000", "https://localhost:5001");
+// builder.WebHost.UseUrls("http://localhost:5000", "https://localhost:5001");
 
 var app = builder.Build();
 
@@ -39,9 +42,10 @@ if (app.Environment.IsDevelopment())
 }
 
 // ❌ Remove HTTPS redirection in container
- // app.UseHttpsRedirection();
+// app.UseHttpsRedirection();
 
-app.UseCors("AllowAll");   // must be before MapControllers
+app.UseCors("FrontendOnly"); 
+
 app.UseAuthorization();
 
 app.MapControllers();
