@@ -50,14 +50,101 @@ Tip: Save the deployment commands as a script called deploy.sh so future deploym
 ./deploy.sh
 
 
-## You can use these two simple SSH commands to block and unblock all API access through Nginx.
+# Altra Backend – API Management
 
-1. BLOCK all APIs
-sudo sed -i '/location \/api\/ {/,/^[[:space:]]*}/c\    location /api/ { return 403; }' /etc/nginx/sites-available/default && sudo nginx -t && sudo systemctl reload nginx
+Use the following commands on the Ubuntu VPS through SSH.
 
+## 1. Block All APIs
 
-2. UNBLOCK all APIs
-sudo sed -i 's|location /api/ { return 403; }|location /api/ {\n        proxy_pass http://127.0.0.1:5000;\n        proxy_http_version 1.1;\n        proxy_set_header Host $host;\n        proxy_set_header X-Real-IP $remote_addr;\n        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n        proxy_set_header X-Forwarded-Proto $scheme;\n    }|' /etc/nginx/sites-available/default && sudo nginx -t && sudo systemctl reload nginx
+Blocks all `/api/` endpoints with HTTP 403.
 
-2. CHECK status of all APIs
-for api in GetLoginURL Login Logout Refresh PlaceOrder PlaceMarketOrder PlaceAfterMarketOrder CancelOrder; do printf "%-25s " "$api"; curl -s -o /dev/null -w "%{http_code}\n" "http://127.0.0.1/api/Altra/$api"; done
+```bash
+sudo tee /etc/nginx/sites-available/default > /dev/null <<'EOF'
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name _;
+
+    location /api/ {
+        return 403;
+    }
+
+    location / {
+        return 404;
+    }
+}
+EOF
+
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+## 2. Unblock All APIs
+
+Forwards all `/api/` requests to the ASP.NET backend.
+
+```bash
+sudo tee /etc/nginx/sites-available/default > /dev/null <<'EOF'
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name _;
+
+    location /api/ {
+        proxy_pass http://127.0.0.1:5000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    location / {
+        return 404;
+    }
+}
+EOF
+
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+## 3. Check All API Statuses
+
+```bash
+for api in GetLoginURL Login Logout Refresh PlaceOrder PlaceMarketOrder PlaceAfterMarketOrder CancelOrder; do
+    printf "%-25s " "$api"
+    curl -s -o /dev/null -w "%{http_code}\n" \
+    "http://127.0.0.1/api/Altra/$api"
+done
+```
+
+## 4. Check Nginx Status
+
+```bash
+sudo systemctl status nginx
+```
+
+## 5. Check Backend Docker Status
+
+```bash
+sudo docker ps
+```
+
+## 6. View Backend Logs
+
+```bash
+sudo docker logs --tail 50 altra-backend
+```
+
+## Important Notes
+
+- `403` = API blocked by Nginx.
+- `200` = Successful HTTP response.
+- `400` = Request may be missing required parameters.
+- `404` = API route not found.
+- `405` = HTTP method not allowed.
+- `500` = Backend error.
+- API status checks use GET requests and do not verify successful order execution.
+- Keep the backend bound to `127.0.0.1:5000`.
+- Blocking through Nginx does not stop direct requests from inside the VPS to the backend.
+
+**Security warning:** Unblocking APIs makes the trading endpoints publicly reachable through your tunnel. Do not leave them unprotected while your Kite session is active.
