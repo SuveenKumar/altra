@@ -1,5 +1,5 @@
 # Connect to server using Powershell-
-ssh -i "$HOME\Downloads\ssh-key-2026-11-29.key" ubuntu@130.210.12.88
+ssh -i "$HOME\Downloads\ssh-key-2026-11-29.key" ubuntu@Public_IP
 
 # Complete deployment commands
 cd ~/altra
