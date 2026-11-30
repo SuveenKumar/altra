@@ -16,7 +16,7 @@ const btnEnterToken = document.getElementById('btnEnterToken');
 const txtRequestToken = document.getElementById('txtRequestToken');
 const btnGenerateToken = document.getElementById('btnGenerateToken');
 
-const SERVER_URL = "http://130.210.12.88/"; //"https://localhost:5001/";
+const SERVER_URL = "https://comes-fascinating-snap-wheel.trycloudflare.com/"; //"https://localhost:5001/";
 
 // ----- Restore saved state on page load -----
 window.addEventListener('DOMContentLoaded', () => {
