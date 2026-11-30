@@ -48,3 +48,13 @@ Important notes
 - The container is restarted with the same name and port mapping.
 Tip: Save the deployment commands as a script called deploy.sh so future deployments require only:
 ./deploy.sh
+
+
+## You can use these two simple SSH commands to block and unblock all API access through Nginx.
+
+1. BLOCK all APIs
+sudo sed -i '/location \/api\/ {/,/^[[:space:]]*}/c\    location /api/ { return 403; }' /etc/nginx/sites-available/default && sudo nginx -t && sudo systemctl reload nginx
+
+
+2. UNBLOCK all APIs
+sudo sed -i 's|location /api/ { return 403; }|location /api/ {\n        proxy_pass http://127.0.0.1:5000;\n        proxy_http_version 1.1;\n        proxy_set_header Host $host;\n        proxy_set_header X-Real-IP $remote_addr;\n        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n        proxy_set_header X-Forwarded-Proto $scheme;\n    }|' /etc/nginx/sites-available/default && sudo nginx -t && sudo systemctl reload nginx
